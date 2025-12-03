@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const data = loginSchema.parse(body);
 
-    const { supabase, cookiesToSet } = await createClient();
+    const supabase = await createClient();
 
     const { data: loginData, error } = await supabase.auth.signInWithPassword({
       email: data.email,
@@ -23,18 +23,6 @@ export async function POST(req: Request) {
       { message: "Login successful", user: loginData.user },
       { status: 200 }
     );
-
-    // 🔥 ADD COOKIES TO RESPONSE
-    cookiesToSet.forEach(({ name, value }) => {
-      res.cookies.set({
-        name,
-        value,
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-      });
-    });
 
     return res;
   } catch (error) {

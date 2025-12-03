@@ -2,24 +2,10 @@
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { CreditCard, Info, Calendar, DollarSign, Search, X } from 'lucide-react'
+import { CreditCard, Info, Calendar, Search, X } from 'lucide-react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
-
-type Car = {
-  name: string
-  model: string
-  image_url?: string
-}
-
-type Booking = {
-  id: string
-  start_date: string
-  end_date: string
-  total_price: number
-  amount_paid: number
-  payment_status: 'Partially Paid' | 'Fully Paid'
-  car: Car
-}
+import { Booking } from '@/types'
+import CurrencySymbol from './CurrencySymbol'
 
 type Props = {
   initialBookings?: Booking[]
@@ -32,7 +18,9 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
   const [confirmingPayment, setConfirmingPayment] = useState<string | null>(null)
   const [loadingPayment, setLoadingPayment] = useState(false)
   const supabase = createClientComponentClient()
-
+  const currency = (
+      process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR'
+    ).toLowerCase()
   // ✅ Derived filtered data
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
@@ -65,9 +53,9 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
       if (error) throw error
 
       // ✅ Update state locally
-      const updated = bookings.map((b) =>
+      const updated: Booking[] = bookings.map((b) =>
         b.id === confirmingPayment
-          ? { ...b, payment_status: 'Fully Paid', amount_paid: b.total_price }
+          ? { ...b, payment_status: 'Fully Paid' as Booking['payment_status'], amount_paid: b.total_price }
           : b
       )
       setBookings(updated)
@@ -158,11 +146,11 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-brand-light flex items-center">
-                    <DollarSign size={16} className="mr-2" />
+                    <CurrencySymbol code={currency} />
                     Total Price
                   </span>
                   <span className="font-medium">
-                    ₹{booking.total_price.toLocaleString()}
+                    <CurrencySymbol code={currency} />{booking.total_price.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-sm">
@@ -188,7 +176,7 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
                   <p className="text-brand-light">
                     Remaining Balance:{' '}
                     <span className="text-white font-bold text-lg">
-                      ₹{(booking.total_price - booking.amount_paid).toLocaleString()}
+                      <CurrencySymbol code={currency} />{(booking.total_price - booking.amount_paid).toLocaleString()}
                     </span>
                   </p>
                   <button
@@ -226,7 +214,7 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
                   <p className="text-brand-light mb-6">
                     Pay{' '}
                     <span className="font-bold text-white">
-                      ₹{remaining.toLocaleString()}
+                      <CurrencySymbol code={currency} />{remaining.toLocaleString()}
                     </span>{' '}
                     for <span className="text-white">{bookingToPay.car.name}</span>?
                   </p>

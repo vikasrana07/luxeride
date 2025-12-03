@@ -10,6 +10,7 @@ import { Button } from './ui/button'
 import Image from 'next/image'
 import UniversalShare from './UniversalShare'
 import CurrencySymbol from './CurrencySymbol'
+import { safeHTML } from '@/lib/utils/sanitize'
 
 interface Props {
   car: Car
@@ -25,7 +26,6 @@ export default function CarDetailsClient({
   currentUser,
 }: Props) {
   const router = useRouter()
-  console.log(reviews)
   const [startDate, setStartDate] = useState<string>('')
   const [endDate, setEndDate] = useState<string>('')
   const [totalPrice, setTotalPrice] = useState<number>(0)
@@ -133,15 +133,17 @@ export default function CarDetailsClient({
     if (!currentUser) return false
 
     const hasReviewed = reviews.some(
-      (r) => r.user_id === currentUser.id && r.car_id === car.id
+      (r) => r.user_id === currentUser.id && r.car.id === car.id
     )
     if (hasReviewed) return false
     const hasCompletedBooking = bookings.some(
       (b) =>
         b.user_id === currentUser.id &&
-        b.car_id === car.id &&
+        b.car.id === car.id &&
         new Date(b.end_date) < new Date()
     )
+    console.log('currentUser', currentUser)
+    console.log('hasCompletedBooking', hasCompletedBooking)
 
     return hasCompletedBooking
   }, [currentUser, reviews, bookings, car.id])
@@ -265,7 +267,8 @@ export default function CarDetailsClient({
             {/* Car Price */}
             <div className="flex justify-between items-baseline mb-4">
               <p className="text-2xl font-bold text-white">
-                <CurrencySymbol code={currency} />{car.price_per_day}
+                <CurrencySymbol code={currency} />
+                {car.price_per_day}
                 <span className="text-sm font-normal text-brand-light">
                   /day
                 </span>
@@ -376,7 +379,8 @@ export default function CarDetailsClient({
                     ) : (
                       <>
                         You will pay a partial amount now (
-                        <CurrencySymbol code={currency} />{car.min_booking_amount ?? totalPrice * 0.25}
+                        <CurrencySymbol code={currency} />
+                        {car.min_booking_amount ?? totalPrice * 0.25}
                         ). Remaining due at pickup.
                       </>
                     )}
@@ -392,13 +396,15 @@ export default function CarDetailsClient({
                 <div className="flex justify-between items-center text-white text-xl font-bold mt-2">
                   <span>Total Price:</span>
                   <span>
-                    <CurrencySymbol code={currency} />{totalPrice.toLocaleString()}
+                    <CurrencySymbol code={currency} />
+                    {totalPrice.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-brand-light text-sm mt-1">
                   <span>Payable Now:</span>
                   <span className="text-brand-accent font-semibold text-lg flex items-center">
-                    <CurrencySymbol code={currency} />{payableNow.toLocaleString()}
+                    <CurrencySymbol code={currency} />
+                    {payableNow.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -510,7 +516,7 @@ export default function CarDetailsClient({
                     ))}
                   </div>
                 </div>
-                <p className="text-brand-light">{review.comment}</p>
+                <p className="text-brand-light">{safeHTML(review.comment)}</p>
               </div>
             ))}
           </div>

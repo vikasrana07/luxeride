@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import { X } from "lucide-react";
 import { Booking } from "@/types";
+import CurrencySymbol from "../CurrencySymbol";
 
 export default function PaymentModal({
   confirmingPayment,
@@ -17,7 +17,9 @@ export default function PaymentModal({
 }) {
   const remaining =
     confirmingPayment.total_price - confirmingPayment.amount_paid;
-
+const currency = (
+    process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR'
+  ).toLowerCase()
   return (
     <div className="fixed inset-0 bg-black bg-opacity-75 flex justify-center items-center z-50">
       <div className="bg-brand-secondary p-8 rounded-lg shadow-xl w-full max-w-md text-center relative">
@@ -35,7 +37,7 @@ export default function PaymentModal({
         {/* Body */}
         <p className="text-brand-light mb-6">
           Pay{" "}
-          <span className="font-bold text-white">₹{remaining.toLocaleString()}</span>{" "}
+          <span className="font-bold text-white"><CurrencySymbol code={currency} />{remaining.toLocaleString()}</span>{" "}
           for <span className="text-white">{confirmingPayment.car.name}</span>?
         </p>
 

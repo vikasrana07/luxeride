@@ -5,8 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Car as CarIcon, Calendar } from 'lucide-react'
 import type { Car } from '../types'
-import UniversalShare from './UniversalShare'
-
+/* import UniversalShare from './UniversalShare' */
 interface CarCardProps {
   car: Car
 }
@@ -56,10 +55,10 @@ const CarCard: React.FC<CarCardProps> = ({ car }) => {
             {car.year}
           </p>
         </div>
-        <UniversalShare
+        {/* <UniversalShare
           url={`${process.env.NEXT_PUBLIC_BASE_URL}/cars/${car.slug}`}
           title={`Check out this ${car.name}`}
-        />
+        /> */}
         <Link
           href={`/cars/${car.slug}`}
           className="block w-full text-center bg-brand-accent text-white font-bold py-3 rounded-lg mt-6 hover:bg-brand-light hover:text-brand-primary transition-colors duration-300"

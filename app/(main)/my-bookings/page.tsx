@@ -24,7 +24,9 @@ export default function BookingsClient({ initialBookings = [] }: Props) {
     null
   )
   const [loadingPayment, setLoadingPayment] = useState(false)
-
+  const currency = (
+    process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR'
+  ).toLowerCase()
   // Fetch bookings on mount if no SSR data
   useEffect(() => {
     if (initialBookings.length > 0) {

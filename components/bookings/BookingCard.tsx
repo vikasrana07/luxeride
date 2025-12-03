@@ -1,9 +1,10 @@
 'use client'
 
-import { Calendar, DollarSign, Info, CreditCard } from 'lucide-react'
+import { Calendar, Info, CreditCard } from 'lucide-react'
 import { Booking } from '@/types'
 import Image from 'next/image'
 import Link from 'next/link'
+import CurrencySymbol from '../CurrencySymbol'
 
 export default function BookingCard({
   booking,
@@ -14,6 +15,9 @@ export default function BookingCard({
   setConfirmingPayment: (b: Booking) => void
   formatDate: (date: string) => string
 }) {
+  const currency = (
+      process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR'
+    ).toLowerCase()
   return (
     <div className="bg-brand-secondary rounded-lg shadow-lg overflow-hidden md:flex">
       <Link href={`/cars/${booking.car.slug}`} className="md:flex-shrink-0">
@@ -46,11 +50,11 @@ export default function BookingCard({
           {/* Total Price */}
           <div className="flex justify-between items-center text-sm">
             <span className="text-brand-light flex items-center">
-              <DollarSign size={16} className="mr-2" />
+              <CurrencySymbol code={currency} />
               Total Price
             </span>
             <span className="font-medium">
-              ₹{booking.total_price.toLocaleString()}
+              <CurrencySymbol code={currency} />{booking.total_price.toLocaleString()}
             </span>
           </div>
 
@@ -78,7 +82,7 @@ export default function BookingCard({
             <p className="text-brand-light">
               Remaining Balance:{' '}
               <span className="text-white font-bold text-lg">
-                ₹{(booking.total_price - booking.amount_paid).toLocaleString()}
+                <CurrencySymbol code={currency} />{(booking.total_price - booking.amount_paid).toLocaleString()}
               </span>
             </p>
 

@@ -254,3 +254,31 @@ CREATE POLICY "Authenticated users can upload" ON storage.objects
 FOR INSERT
 TO authenticated
 WITH CHECK (bucket_id = 'car-images');
+
+
+create or replace function payments_monthly_revenue()
+returns table(month text, revenue bigint)
+language sql
+as $$
+  select
+    to_char(created_at, 'Mon') as month,
+    sum(amount) as revenue
+  from stripe_payments
+  where created_at > now() - interval '12 months'
+  group by 1
+  order by min(created_at)
+$$;
+
+
+create or replace function payments_monthly_bookings()
+returns table(month text, bookings bigint)
+language sql
+as $$
+  select
+    to_char(created_at, 'Mon') as month,
+    count(*) as bookings
+  from bookings
+  where created_at > now() - interval '12 months'
+  group by 1
+  order by min(created_at)
+$$;

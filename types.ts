@@ -35,15 +35,24 @@ export interface Booking {
   total_price: number;
   amount_paid: number;
   payment_status: PaymentStatus;
+  created_at: string;
+  status: 'Pending' | 'Confirmed' | 'Cancelled' | 'Completed';
 }
 
 export interface Review {
   id:string;
   user?: User;
   user_id: string;
-  car_id: string;
+  car: Car;
   rating: number;
   comment: string;
   created_at: string;
+}
+
+export interface CarRankingItem {
+  carId: string;
+  name: string;
+  image_url: string | null;
+  count: number;
 }
 

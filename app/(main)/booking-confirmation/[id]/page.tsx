@@ -1,3 +1,4 @@
+import CurrencySymbol from '@/components/CurrencySymbol'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -14,7 +15,7 @@ export default async function BookingConfirmation({
     .select('*, car:cars(name, model, image_url)')
     .eq('id', id)
     .single()
-
+  
   if (!booking) return notFound()
 
   return (
@@ -28,7 +29,7 @@ export default async function BookingConfirmation({
         Booking Dates: {booking.start_date} → {booking.end_date}
       </p>
       <p className="text-brand-light mb-6">
-        Amount Paid: ₹{booking.amount_paid.toLocaleString()} / ₹
+        Amount Paid: <CurrencySymbol code={currency} />{booking.amount_paid.toLocaleString()} / <CurrencySymbol code={currency} />
         {booking.total_price.toLocaleString()}
       </p>
       <Link

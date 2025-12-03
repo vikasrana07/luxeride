@@ -84,7 +84,7 @@ export default function SettingsForm({
 
           <Select
             value={watch('currency')}
-            onValueChange={(v) => setValue('currency', v)}
+            onValueChange={(v) => setValue('currency', v as FormSchema['currency'])}
           >
             <SelectTrigger className="mt-1 bg-brand-primary border border-brand-accent text-white">
               <SelectValue placeholder="Select currency" />

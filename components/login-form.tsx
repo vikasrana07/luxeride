@@ -14,12 +14,9 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 
-// ⭐ Correct email validation (previously broken)
 const loginSchema = z.object({
-  email: z.string({ message: 'Please enter a valid email' }),
-  password: z
-    .string()
-    .min(6, { message: 'Password must be at least 6 characters long' }),
+  email: z.string().email('Please enter a valid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
@@ -32,6 +29,8 @@ export function LoginForm({
 
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [sendingMagic, setSendingMagic] = useState(false)
+  const [magicEmail, setMagicEmail] = useState("")
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -47,6 +46,9 @@ export function LoginForm({
     mode: 'onBlur',
   })
 
+  // -------------------------------------
+  // PASSWORD LOGIN
+  // -------------------------------------
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true)
 
@@ -61,11 +63,9 @@ export function LoginForm({
         return
       }
 
-      // success
       toast.success('Login successful! Redirecting...')
       reset()
 
-      // redirect home
       router.push(redirectTo)
       router.refresh()
     } catch (err: any) {
@@ -73,6 +73,34 @@ export function LoginForm({
     } finally {
       setIsLoading(false)
     }
+  }
+
+  // -------------------------------------
+  // MAGIC LINK LOGIN
+  // -------------------------------------
+  const sendMagicLink = async () => {
+    if (!magicEmail || !magicEmail.includes("@")) {
+      toast.error("Enter a valid email first.")
+      return
+    }
+
+    setSendingMagic(true)
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: magicEmail,
+      options: {
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?redirect=${redirectTo}`,
+      },
+    })
+
+    setSendingMagic(false)
+
+    if (error) {
+      toast.error(error.message)
+      return
+    }
+
+    toast.success("Magic login link sent! Check your email.")
   }
 
   return (
@@ -83,7 +111,6 @@ export function LoginForm({
       )}
       {...props}
     >
-      {/* Header */}
       <div className="text-3xl font-bold text-center text-white mb-1">
         Login to LuxeRide
       </div>
@@ -91,9 +118,10 @@ export function LoginForm({
         Enter your credentials to log in
       </p>
 
-      {/* Form */}
+      {/* -----------------------------
+          PASSWORD LOGIN FORM
+      ------------------------------ */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Email */}
         <div>
           <Label htmlFor="email">Email</Label>
           <Input
@@ -110,7 +138,6 @@ export function LoginForm({
           )}
         </div>
 
-        {/* Password */}
         <div className="relative">
           <Label htmlFor="password">Password</Label>
           <Input
@@ -144,7 +171,6 @@ export function LoginForm({
           )}
         </div>
 
-        {/* Forgot Password */}
         <p className="text-right text-brand-light text-sm mt-3">
           <Link
             href="/auth/forgot-password"
@@ -154,7 +180,6 @@ export function LoginForm({
           </Link>
         </p>
 
-        {/* Submit */}
         <Button
           size="lg"
           type="submit"
@@ -171,7 +196,44 @@ export function LoginForm({
         </Button>
       </form>
 
-      {/* Footer */}
+      {/* -----------------------------
+         DIVIDER
+      ------------------------------ */}
+      <div className="flex items-center gap-4 my-4">
+        <div className="flex-1 h-[1px] bg-brand-primary"></div>
+        <span className="text-brand-light text-sm">OR</span>
+        <div className="flex-1 h-[1px] bg-brand-primary"></div>
+      </div>
+
+      {/* -----------------------------
+          MAGIC LINK LOGIN
+      ------------------------------ */}
+      <div className="space-y-3">
+        <Label>Email for Magic Link</Label>
+
+        <Input
+          type="email"
+          placeholder="your@email.com"
+          value={magicEmail}
+          onChange={(e) => setMagicEmail(e.target.value)}
+          disabled={sendingMagic}
+        />
+
+        <Button
+          className="w-full bg-brand-accent text-white"
+          onClick={sendMagicLink}
+          disabled={sendingMagic}
+        >
+          {sendingMagic ? (
+            <span className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" /> Sending Link...
+            </span>
+          ) : (
+            "Send Magic Login Link"
+          )}
+        </Button>
+      </div>
+
       <p className="text-center text-brand-light mt-6">
         Don&apos;t have an account?{' '}
         <Link

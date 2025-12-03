@@ -1,13 +1,13 @@
-// components/admin/DashboardClient.tsx
 "use client";
 
 import { useMemo } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { motion } from "framer-motion";
-import { DollarSign, Briefcase, Users, Box } from "lucide-react";
+import { Briefcase, Users, Box } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Booking, Review } from "@/types";
+import { Booking, CarRankingItem } from "@/types";
+import CurrencySymbol from "@/components/CurrencySymbol";
 
 
 export default function DashboardClient({
@@ -19,7 +19,7 @@ export default function DashboardClient({
 }: {
   monthlyData: { label: string; total: number }[];
   latestBookings: Booking[];
-  carRanking: Review[];
+  carRanking: CarRankingItem[];
   totals: { totalRevenue: number; activeRentals: number; totalCars: number; totalUsers: number };
   ogImage?: string;
 }) {
@@ -27,7 +27,9 @@ export default function DashboardClient({
     new Intl.NumberFormat(undefined, { style: "currency", currency: process.env.NEXT_PUBLIC_DEFAULT_CURRENCY ?? "USD" }).format(v);
 
   const areaData = useMemo(() => monthlyData.map((m) => ({ name: m.label, Earnings: Math.round(m.total) })), [monthlyData]);
-
+const currency = (
+      process.env.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR'
+    ).toLowerCase()
   return (
     <div className="space-y-8 p-4">
       {/* Header */}
@@ -57,7 +59,7 @@ export default function DashboardClient({
                 <h3 className="text-2xl font-bold text-white mt-1">{revenueFormatted(totals.totalRevenue)}</h3>
               </div>
               <div className="bg-green-500/20 p-3 rounded-full text-green-400">
-                <DollarSign size={20} />
+                <CurrencySymbol code={currency} />
               </div>
             </div>
             <p className="text-xs text-brand-light mt-3">Lifetime earnings</p>
@@ -167,7 +169,7 @@ export default function DashboardClient({
                         </td>
                         <td className="py-3 text-brand-light">{new Date(b.created_at).toLocaleString()}</td>
                         <td className="py-3 text-white">{revenueFormatted(Number(b.amount_paid || 0))}</td>
-                        <td className={`py-3 font-semibold ${b.status === "active" ? "text-green-400" : "text-brand-light"}`}>
+                        <td className={`py-3 font-semibold ${b.status === "Completed" ? "text-green-400" : "text-brand-light"}`}>
                           {b.status}
                         </td>
                         <td className="py-3">
@@ -197,7 +199,7 @@ export default function DashboardClient({
               <div className="text-brand-light">No data yet</div>
             ) : (
               carRanking.map((c, idx) => (
-                <div key={c.car_id} className="flex items-center justify-between bg-brand-primary/10 p-3 rounded">
+                <div key={c.carId} className="flex items-center justify-between bg-brand-primary/10 p-3 rounded">
                   <div className="flex items-center gap-3">
                     {c.image_url ? (
                       <Image src={c.image_url} alt={c.name} width={56} height={40} className="rounded object-cover" />

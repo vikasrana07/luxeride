@@ -61,6 +61,20 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
+      keyframes: {
+        drive: {
+          "0%": { transform: "translateX(-20px)" },
+          "100%": { transform: "translateX(20px)" },
+        },
+        progress: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)" },
+        },
+      },
+      animation: {
+        drive: "drive 1.5s linear infinite",
+        progress: "progress 2s linear infinite",
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],

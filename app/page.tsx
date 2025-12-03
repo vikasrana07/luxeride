@@ -15,13 +15,24 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select'
+import { useSearchParams } from 'next/navigation'
+import { toast } from 'sonner'
 export default function Home() {
   const [cars, setCars] = useState<Car[]>([])
   const [featuredCars, setFeaturedCars] = useState<Car[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [typeFilter, setTypeFilter] = useState<string>('All')
   const [loading, setLoading] = useState(true)
+  const params = useSearchParams();
 
+  useEffect(() => {
+    const error = params.get("error");
+    const description = params.get("error_description");
+
+    if (error) {
+      toast.error(description || "Something went wrong.");
+    }
+  }, [params]);
   // ✅ Fetch all cars from Supabase
   useEffect(() => {
     const fetchCars = async () => {
@@ -40,7 +51,7 @@ export default function Home() {
         setCars(result.cars)
 
         const featured = result.cars.filter(
-          (c: any) => c.is_featured && c.is_available
+          (c: Car) => c.is_featured && c.is_available
         )
         setFeaturedCars(featured)
       } catch (err: any) {
@@ -151,7 +162,7 @@ export default function Home() {
       ) : null}
       <StatsSection />
 
-      {/* <SmartTripPlanner /> */}
+      <SmartTripPlanner cars={featuredCars} />
 
       {/* Car Listing Section */}
       {/* ✅ Car Listing Section */}
